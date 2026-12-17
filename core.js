@@ -12,6 +12,10 @@
   };
 
   const PKG_RE = /^[\d,]+\s+[A-Z/]+\s*\(/;
+  // ชื่อ consignee/notify ที่ยาวเกินบรรทัดเดียวจะล้นไปคอลัมน์ 0 ของแถวถัดไปแบบไม่มี
+  // "S :"/"C :"/"N :" นำหน้า ถ้าแถวล้นนั้นบังเอิญมีเซลล์อื่นที่ตรง PKG_RE ด้วย จะถูก
+  // เข้าใจผิดว่าเป็นแถวหัว B/L ใหม่ จึงต้องเช็ครูปร่างเลข B/L ก่อนเสมอ
+  const BL_NO_SHAPE_RE = /^[A-Z][A-Z0-9-]{6,}$/;
   const NUM_RE = /([+-]?\d+)/;
   const CONTAINER_RE = /^[A-Z]{4}\d{6,7}$/;
   const CLASS_SRC = "CL(?:ASS)?\\s*(?:NO)?[\\s:#]*([0-9]+(?:\\.[0-9]+)?(?:\\+[0-9.]+)?)";
@@ -142,6 +146,7 @@
       const c0 = cellOf(rows, i, 0);
       if (!c0) continue;
       if (["S :", "C :", "N :", "("].some(p => c0.startsWith(p))) continue;
+      if (!BL_NO_SHAPE_RE.test(c0)) continue;
       if (cells(i).some(([c, v]) => c !== 0 && PKG_RE.test(v))) headerRows.push(i);
     }
 

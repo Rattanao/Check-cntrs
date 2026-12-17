@@ -37,6 +37,12 @@ PKG_RE = re.compile(r"^[\d,]+\s+[A-Z/]+\s*\(")
 # แพ็กเกจอยู่กลางบรรทัด (ปนกับเลข B/L และ marks ข้างหน้า) ไม่ใช่ทั้งเซลล์แบบ Excel
 PKG_MID_RE = re.compile(r"[\d,]+\s+[A-Z/]+\s*\(")
 NUM_RE = re.compile(r"([+-]?\d+)")
+# ชื่อ consignee/notify ที่ยาวเกินบรรทัดเดียวจะล้นไปคอลัมน์ 0 ของแถวถัดไปแบบไม่มี
+# "S :"/"C :"/"N :" นำหน้า (เช่น "CO.,LTD." ที่ล้นมาจาก "N : ... (THAILAND)") ถ้าแถว
+# ล้นนั้นบังเอิญมีเซลล์อื่นที่ตรง PKG_RE ด้วย (เลขแพ็กเกจของ B/L เดิม) จะถูกเข้าใจผิด
+# ว่าเป็นแถวหัว B/L ใหม่ จึงต้องเช็คว่าคอลัมน์ 0 มีรูปร่างเหมือนเลข B/L จริง (ตัวอักษร
+# พิมพ์ใหญ่/ตัวเลข/ขีดกลาง เท่านั้น) ก่อนใช้เป็นแถวหัว B/L เสมอ
+BL_NO_SHAPE_RE = re.compile(r"^[A-Z][A-Z0-9-]{6,}$")
 CONTAINER_RE = re.compile(r"^[A-Z]{4}\d{6,7}$")
 
 # DG (CLASS/UN) shows up in MANIFEST free text in many different spellings,
@@ -383,6 +389,8 @@ def parse_manifest(path, excluded_ports=EXCLUDED_PORTS, keep_port=None):
             continue
         c0s = str(c0).strip()
         if c0s.startswith(("S :", "C :", "N :", "(")):
+            continue
+        if not BL_NO_SHAPE_RE.match(c0s):
             continue
         if any(PKG_RE.match(v) for c, v in row_cells(idx) if c != 0):
             header_rows.append(idx)
