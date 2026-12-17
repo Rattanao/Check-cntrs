@@ -99,6 +99,10 @@ TEMP_AFTER_KEYWORD_RE = re.compile(r"(?!TEM[A-Z]\d{6,7}\b)TEMP?\w*\s*:?\s*([+-]?
 # ของบริษัทให้เช่าตู้จริงๆ) ซึ่งมีรูปแบบ 4 ตัวอักษร+เลข 6-7 หลักติดกันพอดี จึงกัน
 # ด้วย negative lookahead แยกออกจากกรณี "TEMP:"/"TEM:" ที่ตามด้วย : หรือเว้นวรรค
 TEMP_KEYWORD_RE = re.compile(r"(?<![A-Za-z])(?!TEM[A-Z]\d{6,7}\b)TEMP?", re.IGNORECASE)
+# บางเซลล์เขียนว่า "...CONTAINER TO BE SET AT -18" (เครื่องหมาย -/+ ติดตัวเลขตรงๆ
+# ไม่สะกดคำว่า MINUS) แล้วคำว่า "DEGREES CELSIUS" ไปอยู่คนละเซลล์/บรรทัดถัดไปที่ไม่มี
+# ตัวเลข จึงต้องจับคำว่า "SET AT" คู่กับตัวเลขไว้ด้วย ไม่งั้นเซลล์ที่มีเลขจริงจะหลุด
+SET_AT_TEMP_RE = re.compile(r"\bSET\s+AT\s+([+-]?\d+)", re.IGNORECASE)
 
 
 def extract_manifest_temp(temps_list):
@@ -118,6 +122,12 @@ def extract_manifest_temp(temps_list):
     no_container = re.sub(r"[A-Z]{4}\d{6,7}", " ", search_text)
     m = TEMP_AFTER_KEYWORD_RE.search(search_text)
     base_text = search_text
+    if not m:
+        # "...SET AT -18 DEGREES CELSIUS" ไม่มีคำว่า TEMP เลย และอาจมีเลขอื่น (เช่น
+        # รหัสแพ็ก "GS100-200") ขึ้นก่อนหน้า "SET AT" จึงต้องจับคู่กับคำว่า "SET AT"
+        # ก่อนเสมอ ก่อนจะปล่อยให้ NUM_RE หยิบเลขตัวแรกที่เจอแบบไม่สนบริบท
+        m = SET_AT_TEMP_RE.search(no_container)
+        base_text = no_container
     if not m:
         m = NUM_RE.search(no_container)
         base_text = no_container
@@ -289,7 +299,7 @@ def parse_manifest_pdf(path, excluded_ports=EXCLUDED_PORTS, keep_port=None):
             su = s.upper()
             # "MINUS" เก็บด้วยเพราะบางบรรทัดมีแค่ตัวเลขอุณหภูมิ (เช่น "...SET AT
             # MINUS 18") ส่วนคำว่า DEGREES CELSIUS ไปอยู่คนละบรรทัด
-            if TEMP_KEYWORD_RE.search(s) or "DEGREE" in su or "CELSIUS" in su or "MINUS" in su:
+            if TEMP_KEYWORD_RE.search(s) or "DEGREE" in su or "CELSIUS" in su or "MINUS" in su or SET_AT_TEMP_RE.search(s):
                 temps.append(s)
             m2 = re.search(r"SHED\s*NO\.?\s*([0-9]+)", su)
             if m2:
@@ -414,7 +424,7 @@ def parse_manifest(path, excluded_ports=EXCLUDED_PORTS, keep_port=None):
                 vsu = vs.upper()
                 # "MINUS" เก็บด้วยเพราะบางเซลล์มีแค่ตัวเลขอุณหภูมิ (เช่น "...SET AT
                 # MINUS 18") ส่วนคำว่า DEGREES CELSIUS ไปอยู่คนละเซลล์/บรรทัดถัดไป
-                if TEMP_KEYWORD_RE.search(vs) or "DEGREE" in vsu or "CELSIUS" in vsu or "MINUS" in vsu:
+                if TEMP_KEYWORD_RE.search(vs) or "DEGREE" in vsu or "CELSIUS" in vsu or "MINUS" in vsu or SET_AT_TEMP_RE.search(vs):
                     temps.append(vs)
                 m2 = re.search(r"SHED\s*NO\.?\s*([0-9]+)", vsu)
                 if m2:

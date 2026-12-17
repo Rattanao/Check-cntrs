@@ -25,6 +25,10 @@
   // lookbehind ว่าหน้า TEM(P) ต้องไม่ใช่ตัวอักษร (ตัวเลข/จุดเริ่มต้นได้) และกัน
   // เลขตู้คอนเทนเนอร์ที่ขึ้นต้นด้วย TEM (เช่น "TEMU8931915") ด้วย negative lookahead
   const TEMP_KEYWORD_RE = /(?<![A-Za-z])(?!TEM[A-Z]\d{6,7}\b)TEMP?/i;
+  // บางเซลล์เขียนว่า "...CONTAINER TO BE SET AT -18" (เครื่องหมาย -/+ ติดตัวเลขตรงๆ
+  // ไม่สะกดคำว่า MINUS) แล้วคำว่า "DEGREES CELSIUS" ไปอยู่คนละเซลล์/บรรทัดถัดไปที่ไม่มี
+  // ตัวเลข จึงต้องจับคำว่า "SET AT" คู่กับตัวเลขไว้ด้วย ไม่งั้นเซลล์ที่มีเลขจริงจะหลุด
+  const SET_AT_TEMP_RE = /\bSET\s+AT\s+([+-]?\d+)/i;
   const PAGE_PORT_RE = /PortOfDischarge:\s*([A-Z]{5})/;
   const REEFER_TYPE_RE = /^\d{2}R\d/;
   const VENT_RE = /(?<!PRE)(?<!E)VENT[A-Z]*\s*[:.]?\s*([A-Z0-9]\S*)/i;
@@ -75,6 +79,7 @@
     const noContainer = searchText.replace(/[A-Z]{4}\d{6,7}/g, " ");
     let m = TEMP_AFTER_KEYWORD_RE.exec(searchText);
     let baseText = searchText;
+    if (!m) { m = SET_AT_TEMP_RE.exec(noContainer); baseText = noContainer; }
     if (!m) { m = NUM_RE.exec(noContainer); baseText = noContainer; }
     if (!m) return null;
     let val = m[1];
@@ -159,7 +164,7 @@
           const vsu = vs.toUpperCase();
           // "MINUS" เก็บด้วยเพราะบางเซลล์มีแค่ตัวเลขอุณหภูมิ (เช่น "...SET AT MINUS 18")
           // ส่วนคำว่า DEGREES CELSIUS ไปอยู่คนละเซลล์/บรรทัดถัดไป
-          if (TEMP_KEYWORD_RE.test(vs) || vsu.includes("DEGREE") || vsu.includes("CELSIUS") || vsu.includes("MINUS")) temps.push(vs);
+          if (TEMP_KEYWORD_RE.test(vs) || vsu.includes("DEGREE") || vsu.includes("CELSIUS") || vsu.includes("MINUS") || SET_AT_TEMP_RE.test(vs)) temps.push(vs);
           const ms = /SHED\s*NO\.?\s*([0-9]+)/.exec(vsu);
           if (ms) shedNo = ms[1];
         }
@@ -238,7 +243,7 @@
         descAll.push(s);
         if (/(?<!\d)\d{2}R\d/.test(s)) isReefer = true;
         const su = s.toUpperCase();
-        if (TEMP_KEYWORD_RE.test(s) || su.includes("DEGREE") || su.includes("CELSIUS") || su.includes("MINUS")) temps.push(s);
+        if (TEMP_KEYWORD_RE.test(s) || su.includes("DEGREE") || su.includes("CELSIUS") || su.includes("MINUS") || SET_AT_TEMP_RE.test(s)) temps.push(s);
         const m2 = /SHED\s*NO\.?\s*([0-9]+)/.exec(su);
         if (m2) shedNo = m2[1];
       }
