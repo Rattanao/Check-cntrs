@@ -18,7 +18,8 @@
   const BL_NO_SHAPE_RE = /^[A-Z][A-Z0-9-]{6,}$/;
   const NUM_RE = /([+-]?\d+)/;
   const CONTAINER_RE = /^[A-Z]{4}\d{6,7}$/;
-  const CLASS_SRC = "CL(?:ASS)?\\s*(?:NO)?[\\s:#]*([0-9]+(?:\\.[0-9]+)?(?:\\+[0-9.]+)?)";
+  // "(?:AS+)?" กัน MANIFEST พิมพ์ผิดแบบ "CLASSS" (S เกินมา 1 ตัว) ด้วย
+  const CLASS_SRC = "CL(?:AS+)?\\s*(?:NO)?[\\s:#]*([0-9]+(?:\\.[0-9]+)?(?:\\+[0-9.]+)?)";
   const UN_SRC = "UN\\s*(?:NO)?[\\s:#.]*([0-9]{3,4})";
   const CLASS_RE = new RegExp(CLASS_SRC, "i");
   const UN_RE = new RegExp(UN_SRC, "i");

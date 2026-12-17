@@ -54,7 +54,8 @@ CONTAINER_RE = re.compile(r"^[A-Z]{4}\d{6,7}$")
 # matched independently against the whole block's text rather than requiring
 # one fixed phrasing. The trailing 3-4 digit requirement on UN is what keeps
 # this safe even without a word-boundary check in front of it.
-CLASS_RE = re.compile(r"CL(?:ASS)?\s*(?:NO)?[\s:#]*([0-9]+(?:\.[0-9]+)?(?:\+[0-9.]+)?)", re.IGNORECASE)
+# "(?:AS+)?" กัน MANIFEST พิมพ์ผิดแบบ "CLASSS" (S เกินมา 1 ตัว) ด้วย
+CLASS_RE = re.compile(r"CL(?:AS+)?\s*(?:NO)?[\s:#]*([0-9]+(?:\.[0-9]+)?(?:\+[0-9.]+)?)", re.IGNORECASE)
 UN_RE = re.compile(r"UN\s*(?:NO)?[\s:#.]*([0-9]{3,4})", re.IGNORECASE)
 SHORTHAND_DG_RE = re.compile(r"(?<!\d)([0-9]{1,2}(?:\.[0-9])?)\s*/\s*([0-9]{3,4})\s*/\s*(I{1,3}|N/?A)", re.IGNORECASE)
 
