@@ -47,6 +47,14 @@
   .file .x { cursor: pointer; border: 0; background: #eef0f5; color: var(--muted); border-radius: 50%; width: 22px; height: 22px; padding: 0; font-size: 13px; line-height: 22px; }
   .rules { font-size: 14px; color: var(--muted); margin: 14px 0 0; line-height: 1.7; }
   .rules code { background: var(--navy-soft); color: var(--navy); padding: 1px 6px; border-radius: 4px; }
+  .guide { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; }
+  .guide > summary { padding: 10px 14px; font-weight: 700; color: var(--navy); cursor: pointer; }
+  .guide details { border-top: 1px solid var(--line); }
+  .guide details > summary { padding: 9px 14px 9px 26px; cursor: pointer; font-weight: 600; color: var(--text); }
+  .guide details[open] > summary { background: var(--navy-soft); color: var(--navy); }
+  .guide ul { margin: 6px 0 10px; padding: 0 16px 0 46px; line-height: 1.7; color: var(--text); }
+  .guide code { background: var(--navy-soft); color: var(--navy); padding: 1px 6px; border-radius: 4px; }
+  .guide .hint { margin: 0; padding: 9px 14px; border-top: 1px solid var(--line); color: var(--red); font-weight: 600; }
   .msg { color: var(--red); font-weight: 600; margin-top: 10px; white-space: pre-line; }
   .info { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
   .info div { padding: 8px 14px; border-right: 1px solid var(--line); }
@@ -102,13 +110,25 @@
       </div>
       <button id="run" disabled>ตรวจสอบ</button>
     </div>
-    <p class="rules">
-      แยกประเภทไฟล์ให้เองจากเนื้อหา (ตั้งชื่ออะไรก็ได้) CNTRS วางได้หลายไฟล์ เช่น BMT / LCH / LKR ·
-      <b>SHED</b> ล็อก: DG <code>2826</code>, THBMT <code>0110</code>, THLKR ทั่วไป <code>0332</code> ·
-      <b>REMARK</b>: BMT=<code>BY BARGE</code>, SCT=<code>BY TRUCK</code>, LKR=<code>BY TRUCK</code> (ตู้เย็น/DG) นอกนั้น <code>BY TRAIN</code> ·
-      ตู้เย็น (xxRx) ต้องมี <code>VENT</code> · ตรวจทุก PORT ยกเว้น BKK, UCT<br>
-      ไฟล์ถูกประมวลผลในเบราว์เซอร์ของคุณเท่านั้น ไม่มีการอัปโหลดไปที่ใด
-    </p>
+    <details class="guide">
+      <summary>📖 คู่มือ / กฎการตรวจ (กดเพื่อเปิด)</summary>
+      <details><summary>1. ไฟล์ที่ต้องใส่</summary><ul>
+        <li>แยกประเภทไฟล์ให้เองจากเนื้อหา (ตั้งชื่ออะไรก็ได้)</li>
+        <li>CNTRS วางได้หลายไฟล์ เช่น BMT / LCH / LKR</li>
+      </ul></details>
+      <details><summary>2. SHED ที่ล็อกไว้</summary><ul>
+        <li>DG <code>2826</code> · THBMT <code>0110</code> · THLKR ทั่วไป <code>0332</code></li>
+      </ul></details>
+      <details><summary>3. REMARK</summary><ul>
+        <li>BMT = <code>BY BARGE</code> · SCT = <code>BY TRUCK</code></li>
+        <li>LKR = <code>BY TRUCK</code> (ตู้เย็น/DG) นอกนั้น <code>BY TRAIN</code></li>
+      </ul></details>
+      <details><summary>4. ตู้เย็นและ PORT ที่ตรวจ</summary><ul>
+        <li>ตู้เย็น (xxRx) ต้องมี <code>VENT</code></li>
+        <li>ตรวจทุก PORT ยกเว้น BKK, UCT</li>
+      </ul></details>
+      <p class="hint">ไฟล์ถูกประมวลผลในเบราว์เซอร์ของคุณเท่านั้น ไม่มีการอัปโหลดไปที่ใด</p>
+    </details>
     <div class="msg" id="msg"></div>
   </section>
 
